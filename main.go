@@ -1,6 +1,5 @@
 /*
 Copyright © 2022 Yusuf DÜNDAR <info@dundar.dev>
-
 */
 package main
 
