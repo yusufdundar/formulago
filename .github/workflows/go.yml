@@ -2,30 +2,29 @@ name: Go
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go: ['1.26.x', '1.27.x']
     steps:
-    - uses: actions/checkout@v3
-
-    - name: Set up Go
-      uses: actions/setup-go@v3
-      with:
-        go-version: 1.21
-
-    - name: Build
-      run: go build -v ./...
-
-    - name: Test
-      run: go test -v ./...
-
-    - name: Upload Artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: formulago-binary
-        path: formulago.exe
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ matrix.go }}
+      - run: go build -o formulago .
+      - run: go test -race ./...
+      - uses: actions/upload-artifact@v7
+        if: matrix.go == '1.27.x'
+        with:
+          name: formulago-linux-amd64
+          path: formulago
+          if-no-files-found: error

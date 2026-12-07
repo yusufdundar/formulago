@@ -1,13 +1,10 @@
 /*
 Copyright © 2022 Yusuf DÜNDAR <info@dundar.dev>
-
 */
 package cmd
 
 import (
 	"fmt"
-	"log"
-	"os"
 	"time"
 
 	"github.com/olekukonko/tablewriter"
@@ -27,37 +24,32 @@ var resultCmd = &cobra.Command{
 	Short: "Displays the standings of drivers or constructors and race result",
 	Long: `This command displays current statistics about F1 races 
 	such as driver, constructor or race in your terminal.`,
-	Args: cobra.OnlyValidArgs,
-	Run: func(cmd *cobra.Command, args []string) {
-
-		if Driver {
-			showDriver()
-		} else if Constructor {
-			showConstructor()
-		} else if Race {
-			showRace()
-		} else {
-			err := cmd.Help()
-			if err != nil {
-				log.Fatal(err)
-			}
+	Args: cobra.NoArgs,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		switch {
+		case Driver:
+			return showDriver(cmd)
+		case Constructor:
+			return showConstructor(cmd)
+		case Race:
+			return showRace(cmd)
+		default:
+			return cmd.Help()
 		}
-
 	},
 }
 
-func showDriver() {
+func showDriver(cmd *cobra.Command) error {
 	captionText := "\nCurrent Driver standings as of " + time.Now().Format(DATE_FORMAT_STRING)
-	fmt.Println(captionText)
-
-	// Fetch driver data using the parser
-	driverData := parser.ParseDriver()
-
-	// Check if data was retrieved
-	if len(driverData) == 0 {
-		fmt.Println("No driver data found or an error occurred while fetching.")
-		return
+	driverData, err := parser.DriverStandings()
+	if err != nil {
+		return err
 	}
+	if len(driverData) == 0 {
+		fmt.Fprintln(cmd.OutOrStdout(), "No driver standings published for this season.")
+		return nil
+	}
+	fmt.Fprintln(cmd.OutOrStdout(), captionText)
 
 	// Prepare data for table
 	var data [][]string
@@ -66,24 +58,24 @@ func showDriver() {
 	}
 
 	// Create and render table
-	table := tablewriter.NewWriter(os.Stdout)
+	table := tablewriter.NewWriter(cmd.OutOrStdout())
 	table.SetHeader([]string{"POS", "DRIVER", "NATION", "TEAM", "PTS"})
 	table.AppendBulk(data)
 	table.Render()
+	return nil
 }
 
-func showConstructor() {
+func showConstructor(cmd *cobra.Command) error {
 	captionText := "\nCurrent constructor standings as of " + time.Now().Format(DATE_FORMAT_STRING)
-	fmt.Println(captionText)
-
-	// Fetch team data using the parser
-	teamData := parser.ParseTeam()
-
-	// Check if data was retrieved
-	if len(teamData) == 0 {
-		fmt.Println("No constructor data found or an error occurred while fetching.")
-		return
+	teamData, err := parser.TeamStandings()
+	if err != nil {
+		return err
 	}
+	if len(teamData) == 0 {
+		fmt.Fprintln(cmd.OutOrStdout(), "No constructor standings published for this season.")
+		return nil
+	}
+	fmt.Fprintln(cmd.OutOrStdout(), captionText)
 
 	// Prepare data for table
 	var data [][]string
@@ -92,24 +84,24 @@ func showConstructor() {
 	}
 
 	// Create and render table
-	table := tablewriter.NewWriter(os.Stdout)
+	table := tablewriter.NewWriter(cmd.OutOrStdout())
 	table.SetHeader([]string{"POS", "TEAM", "PTS"})
 	table.AppendBulk(data)
 	table.Render()
+	return nil
 }
 
-func showRace() {
+func showRace(cmd *cobra.Command) error {
 	captionText := "\nRace results as of " + time.Now().Format(DATE_FORMAT_STRING)
-	fmt.Println(captionText)
-
-	// Fetch race data using the parser
-	raceData := parser.ParseRace()
-
-	// Check if data was retrieved
-	if len(raceData) == 0 {
-		fmt.Println("No race data found or an error occurred while fetching.")
-		return
+	raceData, err := parser.RaceResults()
+	if err != nil {
+		return err
 	}
+	if len(raceData) == 0 {
+		fmt.Fprintln(cmd.OutOrStdout(), "No race results published for this season.")
+		return nil
+	}
+	fmt.Fprintln(cmd.OutOrStdout(), captionText)
 
 	// Prepare data for table
 	var data [][]string
@@ -118,10 +110,11 @@ func showRace() {
 	}
 
 	// Create and render table
-	table := tablewriter.NewWriter(os.Stdout)
+	table := tablewriter.NewWriter(cmd.OutOrStdout())
 	table.SetHeader([]string{"GRAND PRIX", "DATE", "WINNER", "CAR", "LAPS", "TIME"})
 	table.AppendBulk(data)
 	table.Render()
+	return nil
 }
 
 func init() {

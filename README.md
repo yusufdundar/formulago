@@ -3,7 +3,7 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/yusufdundar/formulago.svg)](https://pkg.go.dev/github.com/yusufdundar/formulago)
 [![GitHub](https://img.shields.io/github/license/yusufdundar/formulago?label=license)](./LICENSE)
 [![Go](https://github.com/yusufdundar/formulago/actions/workflows/go.yml/badge.svg)](https://github.com/yusufdundar/formulago/actions/workflows/go.yml)
-[![golangci-lint](https://github.com/yusufdundar/formulago/actions/workflows/golangci-lint.yml/badge.svg)](https://github.com/yusufdundar/formulago/actions/workflows/golangci-lint.yml)
+[![Go checks](https://github.com/yusufdundar/formulago/actions/workflows/golangci-lint.yml/badge.svg)](https://github.com/yusufdundar/formulago/actions/workflows/golangci-lint.yml)
 [![Go Report Card](https://goreportcard.com/badge/github.com/yusufdundar/formulago)](https://goreportcard.com/report/github.com/yusufdundar/formulago)
 
 ---
@@ -17,7 +17,7 @@ Basicly It scrapes [Formula 1](https://formula1.com) website to get information 
 
 ### ⚙️ Installation
 
-1. Need GO installed. Refer to [GO Website](https://go.dev/dl/)
+1. Install Go 1.26 or later. See [Go downloads](https://go.dev/dl/)
 
 2. Install with GO
 
